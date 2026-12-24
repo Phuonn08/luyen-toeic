@@ -119,6 +119,7 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .card strong{font-size:clamp(36px,7vw,60px);line-height:1.05;font-weight:800;font-stretch:85%;overflow-wrap:anywhere}
 .wl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;gap:4px 16px;padding:10px 0;border-bottom:1.5px solid var(--line);align-items:center}
 .pickf{cursor:pointer;position:relative;width:max-content;max-width:100%}.pickf input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.pickf:focus-within{outline:3px solid var(--rose);outline-offset:2px}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px 32px}.tri .sm{overflow-wrap:anywhere}
 .it.ets{grid-template-columns:110px minmax(0,1fr)}.it.ets .row{gap:10px}.it.ets .b{flex:1 1 200px;justify-content:space-between;max-width:330px}
 .xc{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .xg{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
@@ -557,11 +558,37 @@ async function takePdf(s,f){fileMsg='';if(!f)return;const old=files[s];files[s]=
     if(!await keep(s,f))fileMsg+=' Trình duyệt không cho giữ file, lần sau bạn cần chọn lại.'}
   catch{files[s]=old;fileMsg='Không mở được file này. Hãy chọn đúng file PDF.'}
   if(ex)showPage();else render()}
+/* nạp audio một lần: nhận mp3, cả thư mục, hoặc file zip tải từ Drive; tự chia theo số Test trong tên */
+const AEXT=/\.(mp3|m4a|wav|ogg|aac|flac)$/i;let have=new Set(),audMsg='';
+idbDo('readonly',o=>o.getAllKeys()).then(k=>{have=new Set(k.filter(x=>/^A\d+$/.test(x)).map(x=>+x.slice(1)));if(have.size&&TAB()==='de-ets'&&!ex)render()}).catch(()=>{});
+const natural=(a,b)=>a.localeCompare(b,undefined,{numeric:true});
+/* "10회" trong tên sách nghĩa là "10 đề", nên chỉ nhận số đứng sau chữ Test / Đề */
+function testNo(path){for(const p of path.split('/').reverse())for(const re of[/test\s*[-_.#(]*\s*0*(\d{1,2})(?!\d)/i,/(?:^|[^a-zà-ỹ])(?:đề|de|t)\s*[-_.#]*\s*0*(\d{1,2})(?!\d)/i]){const m=p.match(re);if(m&&+m[1]>=1&&+m[1]<=10)return+m[1]}return 0}
+function splitAudio(list){list.sort((a,b)=>natural(a.path,b.path));const by={},un=[];for(const x of list){const n=testNo(x.path);n?(by[n]??=[]).push(x):un.push(x)}
+  if(list.length===10&&un.length===10){list.forEach((x,i)=>by[i+1]=[x]);return{by,un:[]}}
+  return{by,un}}
+async function readZip(f){const tn=Math.min(f.size,65557),tail=new DataView(await f.slice(f.size-tn).arrayBuffer());let p=-1;for(let i=tn-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){p=i;break}if(p<0)throw 0;
+  const big=(d,o)=>Number(d.getBigUint64(o,true));let size=tail.getUint32(p+12,true),off=tail.getUint32(p+16,true);
+  if(p>=20&&tail.getUint32(p-20,true)===0x07064b50){const e=big(tail,p-12),d=new DataView(await f.slice(e,e+56).arrayBuffer());size=big(d,40);off=big(d,48)}
+  const cd=new DataView(await f.slice(off,off+size).arrayBuffer()),out=[];let i=0;
+  while(i+46<=cd.byteLength&&cd.getUint32(i,true)===0x02014b50){const m=cd.getUint16(i+10,true);let cs=cd.getUint32(i+20,true),us=cd.getUint32(i+24,true),lo=cd.getUint32(i+42,true);const nl=cd.getUint16(i+28,true),xl=cd.getUint16(i+30,true),cl=cd.getUint16(i+32,true),name=new TextDecoder().decode(new Uint8Array(cd.buffer,i+46,nl));
+    for(let x=i+46+nl,z=x+xl;x+4<=z;){const id=cd.getUint16(x,true),l=cd.getUint16(x+2,true);if(id===1){let y=x+4;if(us===0xffffffff){us=big(cd,y);y+=8}if(cs===0xffffffff){cs=big(cd,y);y+=8}if(lo===0xffffffff)lo=big(cd,y)}x+=4+l}
+    if(AEXT.test(name)&&!/__MACOSX|(^|\/)\._/.test(name)&&(m===0||m===8)){const at=lo,len=cs;out.push({path:name,get:async()=>{const h=new DataView(await f.slice(at,at+30).arrayBuffer()),s=at+30+h.getUint16(26,true)+h.getUint16(28,true),b=f.slice(s,s+len);return m===8?new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob():b}})}
+    i+=46+nl+xl+cl}return out}
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',flac:'audio/flac'};
+async function takeAudio(fs){const tell=t=>{audMsg=t;const e=$('x-am');if(e)e.textContent=t};tell('Đang đọc file…');const list=[];
+  try{for(const f of fs){if(/\.zip$/i.test(f.name))list.push(...await readZip(f));else if(AEXT.test(f.name))list.push({path:f.webkitRelativePath||f.name,get:async()=>f})}}catch{return tell('Không đọc được file zip này. Hãy giải nén rồi chọn các file MP3 bên trong.')}
+  if(!list.length)return tell('Không thấy file âm thanh nào (mp3, m4a, wav).');
+  const{by,un}=splitAudio(list),ns=Object.keys(by).map(Number).sort((a,b)=>a-b);let ok=0;
+  for(const n of ns){tell(`Đang lưu audio Test ${n} (${ok}/${ns.length})…`);try{const a=[];for(const x of by[n]){const name=x.path.split('/').pop(),b=await x.get();a.push(new File([b],name,{type:MIME[name.split('.').pop().toLowerCase()]}))}if(!await keep('A'+n,a))throw 0;have.add(n);ok++}
+    catch{audMsg=`Chỉ lưu được ${ok}/${ns.length} đề, có thể trình duyệt đã hết chỗ trống. Giải phóng bộ nhớ rồi chọn lại.`;if(!ex&&TAB()==='de-ets')render();return}}
+  audMsg=(ns.length?`Đã nạp: ${ns.map(n=>`Test ${n} (${by[n].length} file)`).join(', ')}.`:'')+(un.length?` Có ${un.length} file không rõ thuộc đề nào, ví dụ “${un[0].path.split('/').pop()}”. Hãy mở từng đề rồi bấm Chọn MP3 để thêm.`:'');
+  if(!ex&&TAB()==='de-ets')render()}
 function etsHome(){const row=(n,s)=>{const id=tid(n,s),r=erec(id),E=EB[s],c=cntA(r.a);const sub=r.done?(cntA(ekey(id))?`Đúng ${scoreOf(id)}/${cntA(ekey(id))}`:'Đã nộp, chưa có đáp án'):c?`Đang làm ${c}/100`:`${E.min} phút`;
     return`<button class="b s ${c&&!r.done?'y':''}" id="xo${id}" data-act="xopen" data-id="${id}">${E.n}<span class="sm" style="font-weight:400">${sub}</span></button>`};
   const pick=s=>`<div class="stack"><h3>Đề ${EB[s].n} (${EB[s].f})</h3><p class="sm">${files[s]?`Đang dùng: ${esc(files[s].name||'file đã lưu')}`:`Chưa chọn file PDF ${EB[s].f}.`}</p><label class="b s ${files[s]?'':'y'} pickf">${files[s]?'Đổi file':'Chọn file PDF'}<input type="file" accept="application/pdf,.pdf" id="xf${s}" data-file="${s}"></label></div>`;
   return`<div class="band top"><h1>Bộ đề thi ETS</h1><p>Mở file PDF của bạn ngay trong trang, tô đáp án vào phiếu 100 câu, có đồng hồ như thi thật và chấm theo từng Part. File chỉ nằm trong trình duyệt này, không được tải lên đâu cả.</p></div>
-  <div class="band"><div class="box two">${pick('L')}${pick('R')}</div>${fileMsg?`<p class="err" role="alert" style="margin-top:12px">${fileMsg}</p>`:''}
+  <div class="band"><div class="box tri">${pick('L')}${pick('R')}<div class="stack"><h3>Audio phần Nghe</h3><p class="sm">${have.size?`Đã có audio cho ${have.size}/10 đề.`:'Chọn một lần cho cả 10 đề. File zip tải từ Google Drive chọn thẳng được, không cần giải nén.'}</p><div class="row"><label class="b s ${have.size?'':'y'} pickf">Chọn zip hoặc MP3<input type="file" multiple accept=".zip,application/zip,audio/*" id="xfA" data-file="ALL"></label>${'webkitdirectory' in HTMLInputElement.prototype&&matchMedia('(pointer:fine)').matches?'<label class="b s pickf">Chọn thư mục<input type="file" webkitdirectory id="xfD" data-file="ALL"></label>':''}</div><p class="sm" id="x-am" role="status">${esc(audMsg)}</p></div></div>${fileMsg?`<p class="err" role="alert" style="margin-top:12px">${fileMsg}</p>`:''}
   <div class="list" style="margin-top:28px">${EB.L.start.map((_,i)=>`<div class="it ets"><h3>Test ${String(i+1).padStart(2,'0')}</h3><div class="row">${row(i+1,'L')}${row(i+1,'R')}</div></div>`).join('')}</div></div>`}
 function xopen(id){const s=id.slice(-1),n=+id.slice(0,-1),r=erec(id);hush();ex={id,s,n,mode:r.done?(cntA(ekey(id))?'res':'key'):'do',cur:0,zoom:1,page:0,audio:[]};
   ex.page=ex.mode==='key'?EB[s].key[n-1]:EB[s].start[n-1]+1;const g=r.a.indexOf('-');ex.cur=ex.mode==='key'?Math.max(0,ekey(id).indexOf('-')):Math.max(0,g);
@@ -574,7 +601,7 @@ function etsShell(){const E=EB[ex.s];return`<div id="x" data-x="${ex.id}"><div c
   <div class="xg"><section class="xv" aria-label="Đề thi"><div class="xt"><button class="b s" id="x-pv" data-act="xpv">Trang trước</button><span id="x-pg"></span><button class="b s" id="x-nx" data-act="xnx">Trang sau</button><button class="b s" id="x-zo" data-act="xzo" aria-label="Thu nhỏ">−</button><button class="b s" id="x-zi" data-act="xzi" aria-label="Phóng to">+</button></div><div id="x-au"></div><div class="xp" id="x-p" tabindex="0"><p class="m" id="x-m"></p><canvas id="x-c" hidden></canvas></div></section>
   <section class="xs" aria-label="Phiếu trả lời"><div id="x-h"></div><div id="x-l"></div></section></div></div>`}
 function drawAudio(){const e=$('x-au');if(!e)return;if(ex.s!=='L'){e.innerHTML='';return}
-  e.innerHTML=`<div class="xa">${ex.audio.length>1?`<label class="sm">File nghe<select id="x-as">${ex.audio.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:''}${ex.audio.length?'<audio id="x-ap" controls preload="metadata"></audio>':'<span class="sm" style="flex:1">File PDF không kèm audio. Có MP3 của đề này thì chọn ở đây.</span>'}<label class="b s pickf">${ex.audio.length?'Đổi audio':'Chọn MP3'}<input type="file" accept="audio/*" multiple id="x-af" data-file="A"></label></div>`;
+  e.innerHTML=`<div class="xa">${ex.audio.length>1?`<label class="sm">File nghe<select id="x-as">${ex.audio.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:''}${ex.audio.length?'<audio id="x-ap" controls preload="metadata"></audio>':'<span class="sm" style="flex:1">Chưa có audio cho đề này. Chọn MP3 ở đây, hoặc nạp cả 10 đề ở trang trước.</span>'}<label class="b s pickf">${ex.audio.length?'Đổi audio':'Chọn MP3'}<input type="file" accept="audio/*" multiple id="x-af" data-file="A"></label></div>`;
   const set=i=>{const p=$('x-ap');if(!p)return;if(ex.url)URL.revokeObjectURL(ex.url);ex.url=URL.createObjectURL(ex.audio[i]);p.src=ex.url;p.onended=()=>{const q=$('x-as');if(q&&+q.value<ex.audio.length-1){q.value=+q.value+1;set(+q.value);p.play().catch(()=>{})}}};
   set(0);const q=$('x-as');if(q)q.onchange=()=>set(+q.value)}
 async function showPage(){if(!ex||!$('x-c'))return;const me=ex,E=EB[ex.s],m=$('x-m'),c=$('x-c');
@@ -652,7 +679,7 @@ const ACT={
   wipeAsk:()=>{asking=true;render()},wipeNo:()=>{asking=false;render()},wipe:()=>{const s=st.set;st=blank();st.set=s;st.reset=Date.now();asking=false;save();render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b)});
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k==='find'){ui.find=e.target.value;$('v-l').innerHTML=wlist()}else if(k&&ui[k])ui[k].draft=e.target.value});
-document.addEventListener('change',e=>{const fk=e.target.dataset.file;if(fk){const l=[...e.target.files];if(!l.length)return;if(fk==='A'){ex.audio=l.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));keep('A'+ex.n,ex.audio);drawAudio()}else takePdf(fk,l[0]);return}
+document.addEventListener('change',e=>{const fk=e.target.dataset.file;if(fk){const l=[...e.target.files];if(!l.length)return;if(fk==='ALL')takeAudio(l);else if(fk==='A'){have.add(ex.n);ex.audio=l.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));keep('A'+ex.n,ex.audio);drawAudio()}else takePdf(fk,l[0]);return}
   const k=e.target.dataset.ch,v=e.target.value;if(!k)return;
   if(k==='gp'){gen.p=+v;gen.k=0;render()}else if(k==='gk')gen.k=+v;
   else{if(k==='goal'&&v&&(v<10||v>990))return;st.set={...st.set,[k]:k==='rate'?+v:v,t:Date.now()};if(k==='rate')player.playbackRate=+v;save()}});
