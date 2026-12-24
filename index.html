@@ -33,16 +33,17 @@ label{display:grid;gap:5px;font-weight:600;font-size:15px}
 claude-header{display:flex;align-items:center;gap:6px 18px;padding:9px max(16px,calc((100vw - 1200px)/2)) 9px;background:var(--field);--claude-color:var(--ink)}
 claude-header>b{font-size:18px;font-weight:800;font-stretch:88%;margin-right:auto;white-space:nowrap}
 nav{display:flex;gap:4px}
-nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 clamp(7px,1vw,14px);border-radius:22px;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap}
+nav .sh{display:none}
 nav a[aria-current]{background:var(--ink);color:var(--bg)}
 @media(max-width:760px){
  nav{position:fixed;inset:auto 0 0 0;z-index:9;background:var(--paper);border-top:1.5px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));gap:2px}
- nav a{flex:1;justify-content:center;padding:0 2px;font-size:13.5px}
+ nav a{flex:1;justify-content:center;padding:0 1px;font-size:13px}nav .lg{display:none}nav .sh{display:inline}
  body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 <claude-header><b>Luyện TOEIC và nói</b>
-<nav aria-label="Các phần"><a href="#hom-nay">Hôm nay</a><a href="#toeic">TOEIC</a><a href="#noi">Nói</a><a href="#tu-vung">Từ vựng</a><a href="#tien-do">Tiến độ</a></nav>
+<nav aria-label="Các phần"><a href="#hom-nay">Hôm nay</a><a href="#toeic">TOEIC</a><a href="#de-ets"><span class="lg">Bộ đề thi ETS</span><span class="sh">Đề ETS</span></a><a href="#noi">Nói</a><a href="#tu-vung">Từ vựng</a><a href="#tien-do">Tiến độ</a></nav>
 </claude-header>
 
 <style>
@@ -117,12 +118,25 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 .card{background:var(--soft);border-radius:14px;min-height:300px;padding:clamp(20px,4vw,40px);display:grid;gap:14px;align-content:center;justify-items:center;text-align:center}
 .card strong{font-size:clamp(36px,7vw,60px);line-height:1.05;font-weight:800;font-stretch:85%;overflow-wrap:anywhere}
 .wl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;gap:4px 16px;padding:10px 0;border-bottom:1.5px solid var(--line);align-items:center}
+.pickf{cursor:pointer;position:relative;width:max-content;max-width:100%}.pickf input{position:absolute;inset:0;opacity:0;min-height:0;height:100%;cursor:pointer}.pickf:focus-within{outline:3px solid var(--rose);outline-offset:2px}
+.it.ets{grid-template-columns:110px minmax(0,1fr)}.it.ets .row{gap:10px}.it.ets .b{flex:1 1 200px;justify-content:space-between;max-width:330px}
+.xc{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(0,1fr);flex:1;min-height:0}
+body.xon{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}.xon main{flex:1;min-height:0}#x{height:100%;display:flex;flex-direction:column}
+.xv{display:flex;flex-direction:column;background:var(--soft)}.xt,.xa{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;border-bottom:1.5px solid var(--line)}.xt span{min-width:64px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}.xt .b{padding:4px 13px}.xa audio{flex:1 1 240px;height:40px}.xa label:not(.b){flex:1 1 180px}
+.xp{flex:1;overflow:auto;padding:0}.xp canvas{display:block;margin:auto;background:#fff}.xp>p{padding:24px}
+.xs{overflow:auto;padding:14px 16px 28px;border-left:1.5px solid var(--line)}#x-h{display:grid;gap:10px;padding-bottom:12px}#x-l h3{padding:14px 0 6px}
+.xq{display:grid;gap:2px}.xq>div{display:grid;grid-template-columns:40px repeat(4,minmax(0,1fr));gap:4px;align-items:center;border-radius:8px;padding:0 4px;font-variant-numeric:tabular-nums}.xq .cu{background:light-dark(#fff0bd,#4a3d12)}
+.xq button{height:40px;border:0;background:none;padding:0;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--rose)}.xq button::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(40px,100%);height:25px;border:1.5px solid var(--line);border-radius:50%}.xq button{position:relative;z-index:0}
+.xq button.on::before{background:var(--lead);border-color:var(--lead);z-index:-1}.xq button.on{color:var(--bg);z-index:0;position:relative}.xq button.g{color:var(--ok);position:relative;z-index:0}.xq button.g::before{border:2.5px solid var(--ok);background:var(--okbg);z-index:-1}.xq button.w{color:var(--bad);text-decoration:line-through 2px}.xq button.w::before{border:2px solid var(--bad)}
+.xb{display:grid;grid-template-columns:52px minmax(0,1fr) 46px;gap:10px;align-items:center}
+@media(max-width:760px){.xg{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}.xon claude-header>b{display:none}.xon claude-header{padding-block:0}#x .bar2{flex-wrap:nowrap;gap:8px;padding-block:7px}#x .bar2 .row{flex-wrap:nowrap;gap:8px}.xc{font-size:18px}#x-h.do{grid-template-columns:minmax(0,1fr) auto;align-items:center}.xs{padding:8px 12px 20px}.xs{border-left:0;border-top:2px solid var(--ink)}.xt{padding:5px 8px;gap:5px}.xt .b{padding:4px 10px;font-size:14px}.xt span{min-width:44px;font-size:14px}.it.ets{grid-template-columns:minmax(0,1fr)}}
 .err{color:var(--bad);font-weight:600}
 .nums{display:flex;flex-wrap:wrap;gap:14px 44px}.nums b{display:block;font-size:44px;line-height:1.05;font-stretch:82%;font-weight:800}
 footer{font-size:14px;color:var(--mute);border-top:1.5px solid var(--line)}
 </style>
 <main id="view" hidden></main>
-<footer class="band"><p>Câu hỏi trong trang được soạn riêng để luyện tập, không phải đề của ETS. Phản hồi bài nói dựa trên chữ nhận ra từ giọng nói, nên không chấm được ngữ điệu và chỉ là ước lượng. Audio có sẵn được tạo bằng giọng tổng hợp Kokoro. TOEIC là nhãn hiệu của ETS; trang này không liên kết với ETS.</p></footer>
+<footer class="band"><p>Câu hỏi trong trang được soạn riêng để luyện tập, không phải đề của ETS. Phản hồi bài nói dựa trên chữ nhận ra từ giọng nói, nên không chấm được ngữ điệu và chỉ là ước lượng. Audio có sẵn được tạo bằng giọng tổng hợp Kokoro. TOEIC là nhãn hiệu của ETS; trang này không liên kết với ETS và không chứa đề của ETS. Mục Bộ đề thi ETS chỉ mở file có sẵn trên máy bạn.</p></footer>
 
 <script>
 /* ===== NỘI DUNG ===== */
@@ -283,7 +297,7 @@ warranty|n|/ˈwɔːrənti/|bảo hành|This laptop comes with a two-year warrant
 const $=i=>document.getElementById(i),view=$('view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='toeic-noi-v1',VOICE={a:'rounded',b:'airy',c:'buttery',d:'glassy'},L='ABCD';
-const blank=()=>({ans:{},cards:{},days:{},log:[],tests:[],gen:[],words:[],set:{t:0,goal:'',date:'',rate:1},reset:0});
+const blank=()=>({ans:{},cards:{},days:{},log:[],tests:[],gen:[],words:[],set:{t:0,goal:'',date:'',rate:1},ets:{},ekey:{},reset:0});
 const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let st=blank();try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 let ui={run:null,sp:null,chat:null,voc:null,find:''};
@@ -293,7 +307,7 @@ function merge(a,b){
   a={...blank(),...a};b={...blank(),...b};
   if(a.reset!==b.reset)return structuredClone(a.reset>b.reset?a:b);
   const o=blank();o.reset=a.reset;
-  for(const k of['ans','cards'])for(const s of[a,b])for(const [i,v] of Object.entries(s[k]))if(!o[k][i]||v.t>o[k][i].t)o[k][i]=v;
+  for(const k of['ans','cards','ets','ekey'])for(const s of[a,b])for(const [i,v] of Object.entries(s[k]))if(!o[k][i]||v.t>o[k][i].t)o[k][i]=v;
   for(const s of[a,b])for(const [d,v] of Object.entries(s.days)){const x=o.days[d]||{q:0,s:0,w:0};o.days[d]={q:Math.max(x.q,v.q),s:Math.max(x.s,v.s),w:Math.max(x.w,v.w)}}
   const uni=(k,key,cap)=>{const m=new Map();for(const x of[...a[k],...b[k]]){const y=m.get(x[key]);if(!y||(x.t||0)>(y.t||0))m.set(x[key],x)}o[k]=[...m.values()].sort((x,y)=>(x.t||0)-(y.t||0)).slice(-cap)};
   uni('log','t',80);uni('tests','t',40);uni('gen','id',40);uni('words','id',300);
@@ -518,19 +532,101 @@ function progress(){const all=Object.values(PART).map((x,i)=>({x,p:i+1,...stat(i
   <div class="stack"><h2>14 ngày gần đây</h2><div role="img" aria-label="Lượng luyện tập mỗi ngày trong 14 ngày" style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:130px;border-bottom:2px solid var(--ink)">${days.map(x=>`<i title="${x.t.toLocaleDateString('vi-VN')}" style="height:${x.n?Math.max(6,x.n/mx*100):0}%;background:var(--lead);border-radius:3px 3px 0 0"></i>`).join('')}</div><div class="row sm m" style="justify-content:space-between"><span>${days[0].t.getDate()}/${days[0].t.getMonth()+1}</span><span>Hôm nay</span></div><h2>Lần nói gần đây</h2>${sp?`<div>${st.log.slice(-8).reverse().map(l=>`<div class="wl" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(l.n)}<br><span class="sm m">${new Date(l.t).toLocaleDateString('vi-VN')}</span></span><b>${l.s==null?'đã nói':l.m===100?l.s+'%':`${l.s}/${l.m}`}</b></div>`).join('')}</div>`:'<p class="m">Chưa có bài nói nào.</p>'}</div></div>
   <div class="band" style="padding-top:0"><div class="box stack"><h2>Mục tiêu</h2><div class="gen"><label>Điểm Nghe và Đọc muốn đạt (10–990)<input id="p-g" data-ch="goal" type="number" min="10" max="990" step="5" value="${esc(st.set.goal)}"></label><label>Ngày thi<input id="p-d" data-ch="date" type="date" value="${esc(st.set.date)}"></label><span></span></div><p class="sm m">${store==='db'?'Tiến độ được lưu riêng cho bạn, mở ở thiết bị khác vẫn còn.':store==='fail'?'Chưa lưu được lên máy chủ, tạm giữ trong trình duyệt này.':'Tiến độ đang lưu trong trình duyệt này.'}</p><div class="row">${asking?'<b>Xóa hết tiến độ và từ đã thêm?</b><button class="b s" id="z-y" data-act="wipe">Xóa hết</button><button class="b s y" id="z-n" data-act="wipeNo">Giữ lại</button>':'<button class="b s" id="z-a" data-act="wipeAsk">Xóa tiến độ</button>'}</div></div></div>`}
 
+/* ===== BỘ ĐỀ THI ETS =====
+   Trang không chứa nội dung đề. Người học mở tệp PDF/MP3 của mình; tệp chỉ nằm trong trình duyệt (IndexedDB), không gửi đi đâu.
+   Ở đây chỉ có số trang bắt đầu của từng đề để lật nhanh. */
+const EB={L:{n:'Nghe',f:'LC',min:45,from:1,total:150,start:[4,18,32,46,60,74,88,102,115,128],end:141,key:[143,143,143,143,144,144,144,144,145,145],parts:[[1,1,6],[2,7,31],[3,32,70],[4,71,100]]},
+  R:{n:'Đọc',f:'RC',min:75,from:101,total:296,start:[3,32,61,90,119,148,177,206,235,264],end:292,key:[294,294,294,294,295,295,295,295,296,296],parts:[[5,101,130],[6,131,146],[7,147,200]]}};
+const files={L:null,R:null},docs={},aud={};let fileMsg='',ex=null,idb=null;
+const E0='-'.repeat(100),tid=(n,s)=>n+s,erec=id=>st.ets[id]||{a:E0,t:0},ekey=id=>st.ekey[id]?.k||E0;
+const cntA=a=>a.replace(/-/g,'').length;
+const scoreOf=id=>{const a=erec(id).a,k=ekey(id);let ok=0;for(let i=0;i<100;i++)if(k[i]!=='-'&&a[i]===k[i])ok++;return ok};
+const idbOpen=()=>idb??=new Promise((res,rej)=>{const r=indexedDB.open('toeic-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbDo=async(m,fn)=>{const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('f',m),q=fn(t.objectStore('f'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error)})};
+const keep=(k,v)=>idbDo('readwrite',o=>v?o.put(v,k):o.delete(k)).then(()=>true).catch(()=>false),fetchF=k=>idbDo('readonly',o=>o.get(k)).catch(()=>null);
+(async()=>{for(const s of'LR'){const f=await fetchF(s);if(f&&!files[s])files[s]=f}if(files.L||files.R){if(ex)showPage();else if(TAB()==='de-ets')render()}})();
+let pdfLib=null;
+const loadPdf=()=>pdfLib??=new Promise((res,rej)=>{const s=document.createElement('script');s.src='pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';res(pdfjsLib)};s.onerror=()=>{pdfLib=null;rej()};document.head.append(s)});
+/* đọc từng khúc của tệp, không nạp cả tệp lớn vào bộ nhớ */
+async function openDoc(s){if(docs[s])return docs[s];const lib=await loadPdf(),f=files[s];
+  class T extends lib.PDFDataRangeTransport{requestDataRange(a,b){f.slice(a,b).arrayBuffer().then(x=>this.onDataRange(a,new Uint8Array(x)))}}
+  const first=new Uint8Array(await f.slice(0,65536).arrayBuffer());
+  const p=lib.getDocument({range:new T(f.size,first),length:f.size,disableAutoFetch:true,disableStream:true,rangeChunkSize:262144}).promise;docs[s]=p;p.catch(()=>delete docs[s]);return p}
+async function takePdf(s,f){fileMsg='';if(!f)return;const old=files[s];files[s]=f;delete docs[s];
+  try{const d=await openDoc(s);const E=EB[s];fileMsg=d.numPages!==E.total?`File ${E.f} này có ${d.numPages} trang, khác bản ${E.total} trang mà mục lục được dựng theo. Vẫn dùng được, nhưng bạn có thể phải tự lật tới đúng trang.`:'';
+    if(!await keep(s,f))fileMsg+=' Trình duyệt không cho giữ file, lần sau bạn cần chọn lại.'}
+  catch{files[s]=old;fileMsg='Không mở được file này. Hãy chọn đúng file PDF.'}
+  if(ex)showPage();else render()}
+function etsHome(){const row=(n,s)=>{const id=tid(n,s),r=erec(id),E=EB[s],c=cntA(r.a);const sub=r.done?(cntA(ekey(id))?`Đúng ${scoreOf(id)}/${cntA(ekey(id))}`:'Đã nộp, chưa có đáp án'):c?`Đang làm ${c}/100`:`${E.min} phút`;
+    return`<button class="b s ${c&&!r.done?'y':''}" id="xo${id}" data-act="xopen" data-id="${id}">${E.n}<span class="sm" style="font-weight:400">${sub}</span></button>`};
+  const pick=s=>`<div class="stack"><h3>Đề ${EB[s].n} (${EB[s].f})</h3><p class="sm">${files[s]?`Đang dùng: ${esc(files[s].name||'file đã lưu')}`:`Chưa chọn file PDF ${EB[s].f}.`}</p><label class="b s ${files[s]?'':'y'} pickf">${files[s]?'Đổi file':'Chọn file PDF'}<input type="file" accept="application/pdf,.pdf" id="xf${s}" data-file="${s}"></label></div>`;
+  return`<div class="band top"><h1>Bộ đề thi ETS</h1><p>Mở file PDF của bạn ngay trong trang, tô đáp án vào phiếu 100 câu, có đồng hồ như thi thật và chấm theo từng Part. File chỉ nằm trong trình duyệt này, không được tải lên đâu cả.</p></div>
+  <div class="band"><div class="box two">${pick('L')}${pick('R')}</div>${fileMsg?`<p class="err" role="alert" style="margin-top:12px">${fileMsg}</p>`:''}
+  <div class="list" style="margin-top:28px">${EB.L.start.map((_,i)=>`<div class="it ets"><h3>Test ${String(i+1).padStart(2,'0')}</h3><div class="row">${row(i+1,'L')}${row(i+1,'R')}</div></div>`).join('')}</div></div>`}
+function xopen(id){const s=id.slice(-1),n=+id.slice(0,-1),r=erec(id);hush();ex={id,s,n,mode:r.done?(cntA(ekey(id))?'res':'key'):'do',cur:0,zoom:1,page:0,audio:[]};
+  ex.page=ex.mode==='key'?EB[s].key[n-1]:EB[s].start[n-1]+1;const g=r.a.indexOf('-');ex.cur=ex.mode==='key'?Math.max(0,ekey(id).indexOf('-')):Math.max(0,g);
+  render();scrollTo(0,0);if(s==='L')fetchF('A'+n).then(a=>{if(a?.length&&ex?.id===id){ex.audio=a;drawAudio()}})}
+function setRec(id,o){st.ets[id]={...erec(id),...o,t:Date.now()};save()}
+const leftOf=r=>r.end?r.end-Date.now():r.left??EB[ex.s].min*6e4;
+function xpause(){if(!ex)return;const r=erec(ex.id);if(r.end&&!r.done)setRec(ex.id,{left:Math.max(0,r.end-Date.now()),end:0})}
+function xclose(){xpause();try{ex?.task?.cancel()}catch{}if(ex?.url)URL.revokeObjectURL(ex.url);ex=null;render();scrollTo(0,0)}
+function etsShell(){const E=EB[ex.s];return`<div id="x" data-x="${ex.id}"><div class="band bar2"><button class="b s" id="x-q" data-act="xclose">Thoát</button><b>Test ${String(ex.n).padStart(2,'0')}, ${E.n}</b><span class="row"><span id="x-clock" class="xc"></span><button class="b s" id="x-t" data-act="xtime"></button></span></div>
+  <div class="xg"><section class="xv" aria-label="Đề thi"><div class="xt"><button class="b s" id="x-pv" data-act="xpv">Trang trước</button><span id="x-pg"></span><button class="b s" id="x-nx" data-act="xnx">Trang sau</button><button class="b s" id="x-zo" data-act="xzo" aria-label="Thu nhỏ">−</button><button class="b s" id="x-zi" data-act="xzi" aria-label="Phóng to">+</button></div><div id="x-au"></div><div class="xp" id="x-p" tabindex="0"><p class="m" id="x-m"></p><canvas id="x-c" hidden></canvas></div></section>
+  <section class="xs" aria-label="Phiếu trả lời"><div id="x-h"></div><div id="x-l"></div></section></div></div>`}
+function drawAudio(){const e=$('x-au');if(!e)return;if(ex.s!=='L'){e.innerHTML='';return}
+  e.innerHTML=`<div class="xa">${ex.audio.length>1?`<label class="sm">File nghe<select id="x-as">${ex.audio.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join('')}</select></label>`:''}${ex.audio.length?'<audio id="x-ap" controls preload="metadata"></audio>':'<span class="sm" style="flex:1">File PDF không kèm audio. Có MP3 của đề này thì chọn ở đây.</span>'}<label class="b s pickf">${ex.audio.length?'Đổi audio':'Chọn MP3'}<input type="file" accept="audio/*" multiple id="x-af" data-file="A"></label></div>`;
+  const set=i=>{const p=$('x-ap');if(!p)return;if(ex.url)URL.revokeObjectURL(ex.url);ex.url=URL.createObjectURL(ex.audio[i]);p.src=ex.url;p.onended=()=>{const q=$('x-as');if(q&&+q.value<ex.audio.length-1){q.value=+q.value+1;set(+q.value);p.play().catch(()=>{})}}};
+  set(0);const q=$('x-as');if(q)q.onchange=()=>set(+q.value)}
+async function showPage(){if(!ex||!$('x-c'))return;const me=ex,E=EB[ex.s],m=$('x-m'),c=$('x-c');
+  const a=E.start[ex.n-1],b=(E.start[ex.n]||E.end)-1;$('x-pg').textContent=ex.page>=a&&ex.page<=b?`${ex.page-a+1}/${b-a+1}`:ex.page===2?'Quy đổi':ex.page>E.end?'Đáp án':`Trang ${ex.page}`;
+  if(!files[ex.s]){c.hidden=true;m.hidden=false;m.innerHTML=`Chưa có file PDF ${E.f}. <label class="b s y pickf" style="margin-top:10px">Chọn file PDF<input type="file" accept="application/pdf,.pdf" id="x-pf" data-file="${ex.s}"></label>`;return}
+  const tok=ex.tok=(ex.tok||0)+1;m.hidden=false;if(c.hidden)m.textContent='Đang mở trang…';else m.hidden=true;
+  try{const d=await openDoc(ex.s);if(ex!==me||tok!==ex.tok)return;ex.max=d.numPages;ex.page=Math.min(Math.max(1,ex.page),d.numPages);const p=await d.getPage(ex.page);if(ex!==me||tok!==ex.tok)return;
+    try{ex.task?.cancel()}catch{}const v0=p.getViewport({scale:1}),w=($('x-p').clientWidth-2)*ex.zoom,dpr=Math.min(2,devicePixelRatio||1),v=p.getViewport({scale:w/v0.width*dpr});
+    const o=document.createElement('canvas');o.width=v.width;o.height=v.height;ex.task=p.render({canvasContext:o.getContext('2d'),viewport:v});await ex.task.promise;if(ex!==me||tok!==ex.tok)return;
+    c.width=o.width;c.height=o.height;c.style.width=w+'px';c.getContext('2d').drawImage(o,0,0);c.hidden=false;m.hidden=true;p.cleanup()}
+  catch(e){if(e?.name==='RenderingCancelledException'||ex!==me||tok!==ex.tok)return;c.hidden=true;m.hidden=false;m.textContent='Không hiện được trang này. Thử lật trang khác, hoặc chọn lại file PDF ở trang trước.'}}
+function flip(d){const p=ex.page+d;if(p<1||p>(ex.max||EB[ex.s].total))return;ex.page=p;showPage();$('x-p').scrollTo(0,0)}
+function drawSheet(){if(!ex||!$('x-l'))return;const E=EB[ex.s],r=erec(ex.id),k=ekey(ex.id),kn=cntA(k),md=ex.mode;
+  $('x-t').hidden=md!=='do';$('x-t').textContent=r.end?'Tạm dừng':r.left!=null||cntA(r.a)?'Chạy tiếp':'Tính giờ';
+  let h='';
+  if(md==='do')h=`<p class="sm">Đã tô <b>${cntA(r.a)}/100</b>. Bấm ô, hoặc gõ phím A–D.</p><button class="b s y" id="x-s" data-act="xsubmit">${ex.sure?'Bấm lần nữa để nộp':'Nộp bài'}</button>`;
+  if(md==='key')h=`<h3>Nhập đáp án</h3><p class="sm">Trang đáp án trong file của bạn đang mở. Gõ liền A B C D theo thứ tự (dùng phím mũi tên để đổi câu), hoặc dán vào ô dưới. Chỉ cần nhập một lần, đáp án lưu riêng cho bạn.</p><label class="sm">Dán đáp án<textarea id="x-k" style="min-height:64px" placeholder="${E.from} B ${E.from+1} C … hoặc BCAD…"></textarea></label><div class="row"><button class="b s" id="x-kp" data-act="xpaste">Điền từ ô dán</button><button class="b s y" id="x-kd" data-act="xgrade" ${kn?'':'disabled'}>Chấm (${kn}/100)</button></div><p class="err" id="x-ke"></p>`;
+  if(md==='res'){const ok=scoreOf(ex.id);h=`<div class="row"><span class="score">${ok}/${kn}</span><span class="sm m">câu đúng${kn<100?`, còn ${100-kn} câu chưa có đáp án`:''}</span></div>${E.parts.map(([p,a,b])=>{let n=0,o=0;for(let q=a;q<=b;q++){const i=q-E.from;if(k[i]!=='-'){n++;if(r.a[i]===k[i])o++}}return`<div class="xb"><b>Part ${p}</b><div class="bar"><i style="width:${n?o/n*100:0}%"></i></div><span class="sm">${o}/${n}</span></div>`}).join('')}<div class="row"><button class="b s" id="x-cv" data-act="xconv">Xem bảng quy đổi điểm</button><button class="b s" id="x-ek" data-act="xeditkey">Sửa đáp án</button><button class="b s" id="x-re" data-act="xredo">${ex.sure?'Bấm lần nữa để xóa bài cũ':'Làm lại'}</button></div>`}
+  const foc=document.activeElement?.id,pv=$('x-k')?.value;$('x-h').innerHTML=h;if(pv&&$('x-k'))$('x-k').value=pv;
+  $('x-h').className=md;const src=md==='key'?k:r.a;
+  $('x-l').innerHTML=E.parts.map(([p,a,b])=>`<h3>Part ${p}</h3><div class="xq">${Array.from({length:b-a+1},(_,j)=>{const i=a+j-E.from,opt=p===2?'ABC':'ABCD';return`<div class="${ex.cur===i&&md!=='res'?'cu':''}" id="xr${i}"><span>${a+j}</span>${[...opt].map(l=>{const on=src[i]===l,cls=md==='res'&&k[i]!=='-'?(l===k[i]?'g':on?'w':''):on?'on':'';return`<button id="xb${i}${l}" class="${cls}" data-act="xset" data-i="${i}" data-l="${l}" ${md==='res'?'disabled':''} aria-label="Câu ${a+j} ${l}" aria-pressed="${on}">${l}</button>`}).join('')}</div>`}).join('')}</div>`).join('');
+  if(foc&&$(foc))$(foc).focus({preventScroll:true});xtick()}
+function xset(i,l,next){const id=ex.id,rep=(s,v)=>s.slice(0,i)+v+s.slice(i+1);const E=EB[ex.s];if(ex.s==='L'&&l==='D'&&i>=6&&i<=30)return;ex.sure=false;
+  if(ex.mode==='key'){const k=ekey(id);st.ekey[id]={k:rep(k,!next&&k[i]===l?'-':l),t:Date.now()};save()}else if(ex.mode==='do'){const a=erec(id).a;setRec(id,{a:rep(a,!next&&a[i]===l?'-':l)})}else return;
+  ex.cur=next?Math.min(99,i+1):i;drawSheet();if(next)$('xr'+ex.cur)?.scrollIntoView({block:'nearest'})}
+function parseKey(t,s){const E=EB[s],out={},T=t.toUpperCase(),m=[...T.matchAll(/(\d{1,3})\s*[.):\-]?\s*\(?([A-D])\)?(?![A-Z])/g)];
+  if(m.length>=3){for(const x of m){let q=+x[1];if(s==='R'&&q<=100)q+=100;const i=q-E.from;if(i>=0&&i<100)out[i]=x[2]}}else{const l=T.replace(/[^A-D]/g,'');if(l.length&&/^[\sA-D,.;\-]+$/.test(T))[...l.slice(0,100)].forEach((c,i)=>out[i]=c)}return out}
+function xsubmit(){if(!ex.sure){ex.sure=true;return drawSheet()}ex.sure=false;xdone()}
+function xdone(){const r=erec(ex.id),n=cntA(r.a);setRec(ex.id,{done:Date.now(),left:Math.max(0,leftOf(r)),end:0});if(n){const d=today();st.days[day()]={...d,q:d.q+n};save()}
+  const has=cntA(ekey(ex.id));ex.mode=has?'res':'key';ex.cur=0;if(!has){ex.page=EB[ex.s].key[ex.n-1];showPage()}drawSheet();$('x-h').scrollIntoView({block:'nearest'})}
+function xtick(){if(!ex)return;const c=$('x-clock'),r=erec(ex.id);if(!c)return;if(ex.mode!=='do'){c.textContent='';return}const l=leftOf(r);c.textContent=mmss(l);if(r.end&&l<=0)xdone()}
+
 /* ===== ĐIỀU KHIỂN ===== */
 const TAB=()=>location.hash.slice(1)||'hom-nay';
 function render(){const t=TAB(),f=document.activeElement?.id,sel=document.activeElement?.selectionStart;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+t||(t==='hom-nay'&&a.hash==='#hom-nay')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  const v={toeic:()=>ui.run?runner():toeic(),noi:()=>ui.chat?chat():ui.sp?task():speakHome(),'tu-vung':vocab,'tien-do':progress}[t];
-  $('home').hidden=!!v;view.hidden=!v;if(v){view.innerHTML=v()}else home();
+  const etsOn=t==='de-ets'&&ex;document.body.classList.toggle('xon',!!etsOn);document.querySelector('footer').hidden=!!etsOn;
+  if(etsOn&&$('x')?.dataset.x===ex.id){view.hidden=false;$('home').hidden=true;drawSheet();return}
+  const v={'de-ets':()=>ex?etsShell():etsHome(),toeic:()=>ui.run?runner():toeic(),noi:()=>ui.chat?chat():ui.sp?task():speakHome(),'tu-vung':vocab,'tien-do':progress}[t];
+  $('home').hidden=!!v;view.hidden=!v;if(v){view.innerHTML=v()}else home();if(etsOn){drawAudio();drawSheet();showPage()}
   if(f&&$(f)&&document.activeElement?.id!==f){$(f).focus({preventScroll:true});if(sel!=null)try{$(f).setSelectionRange(sel,sel)}catch{}}
   tick()}
-function tick(){const c=$('clock');const r=ui.run,o=ui.sp;
+function tick(){if(TAB()==='de-ets')xtick();const c=$('clock');const r=ui.run,o=ui.sp;
   if(r?.mode==='test'&&r.end){if(Date.now()>=r.end)return finish();if(c&&TAB()==='toeic')c.textContent=mmss(r.end-Date.now())}
   if(o&&(o.phase==='prep'||o.phase==='speak')){const left=o.end-Date.now();if(c&&TAB()==='noi')c.textContent=mmss(left);if(left<=0){if(o.phase==='prep'){o.phase='ready';render()}else{o.end=Infinity;stopTalk()}}}}
 setInterval(tick,300);
 const ACT={
+  xopen:b=>xopen(b.dataset.id),xclose,xpv:()=>flip(-1),xnx:()=>flip(1),xzo:()=>{ex.zoom=Math.max(1,ex.zoom-.25);showPage()},xzi:()=>{ex.zoom=Math.min(3,ex.zoom+.25);showPage()},
+  xset:b=>xset(+b.dataset.i,b.dataset.l),xsubmit,xtime:()=>{const r=erec(ex.id);r.end?xpause():setRec(ex.id,{end:Date.now()+leftOf(r),left:null});drawSheet()},
+  xpaste:()=>{const o=parseKey($('x-k').value,ex.s),n=Object.keys(o).length;if(!n){$('x-ke').textContent='Chưa đọc được đáp án nào. Dán dạng “101 B 102 C” hoặc “BCAD…”.';return}const k=[...ekey(ex.id)];for(const i in o)k[i]=o[i];st.ekey[ex.id]={k:k.join(''),t:Date.now()};save();$('x-k').value='';drawSheet()},
+  xgrade:()=>{ex.mode='res';ex.page=EB[ex.s].start[ex.n-1]+1;drawSheet();showPage()},xeditkey:()=>{ex.mode='key';ex.cur=0;ex.page=EB[ex.s].key[ex.n-1];drawSheet();showPage()},xconv:()=>{ex.page=2;showPage()},
+  xredo:()=>{if(!ex.sure){ex.sure=true;return drawSheet()}ex.sure=false;st.ets[ex.id]={a:E0,t:Date.now()};save();ex.mode='do';ex.cur=0;ex.page=EB[ex.s].start[ex.n-1]+1;drawSheet();showPage()},
   say:b=>say(b.dataset.say,reg[b.dataset.say]||[]),
   cell:b=>start([b.dataset.id]),
   goDaily:()=>start([...pickG(2,2),...pickG(5,2),...pickG(1,1)].slice(0,5)),
@@ -556,15 +652,17 @@ const ACT={
   wipeAsk:()=>{asking=true;render()},wipeNo:()=>{asking=false;render()},wipe:()=>{const s=st.set;st=blank();st.set=s;st.reset=Date.now();asking=false;save();render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b)});
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k==='find'){ui.find=e.target.value;$('v-l').innerHTML=wlist()}else if(k&&ui[k])ui[k].draft=e.target.value});
-document.addEventListener('change',e=>{const k=e.target.dataset.ch,v=e.target.value;if(!k)return;
+document.addEventListener('change',e=>{const fk=e.target.dataset.file;if(fk){const l=[...e.target.files];if(!l.length)return;if(fk==='A'){ex.audio=l.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));keep('A'+ex.n,ex.audio);drawAudio()}else takePdf(fk,l[0]);return}
+  const k=e.target.dataset.ch,v=e.target.value;if(!k)return;
   if(k==='gp'){gen.p=+v;gen.k=0;render()}else if(k==='gk')gen.k=+v;
   else{if(k==='goal'&&v&&(v<10||v>990))return;st.set={...st.set,[k]:k==='rate'?+v:v,t:Date.now()};if(k==='rate')player.playbackRate=+v;save()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='v-add')return;const w=$('a-w').value.trim(),vi=$('a-v').value.trim();if(!w||!vi)return;
   if(wordsAll().some(x=>x.w.toLowerCase()===w.toLowerCase())){$('a-m').textContent='Từ này đã có trong danh sách.';return}
   st.words.push({id:'u'+Date.now(),w,vi,ex:$('a-e').value.trim(),pos:'',ipa:'',own:true,t:Date.now()});save();render();$('a-m').textContent=`Đã thêm “${w}”.`;$('a-w').focus()});
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const i='abcd'.indexOf(e.key.toLowerCase());
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const i=e.key.length===1?'abcd'.indexOf(e.key.toLowerCase()):-1;
+  if(TAB()==='de-ets'&&ex){if(i>=0&&ex.mode!=='res'){e.preventDefault();xset(ex.cur,L[i],true)}else if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();flip(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();flip(-1)}else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target.id!=='x-p'){e.preventDefault();ex.cur=Math.min(99,Math.max(0,ex.cur+(e.key==='ArrowDown'?1:-1)));drawSheet();$('xr'+ex.cur)?.scrollIntoView({block:'nearest'})}return}
   if(TAB()==='toeic'&&ui.run&&i>=0&&e.key.length===1&&['do','test'].includes(ui.run.mode)){const g=findG(ui.run.ids[ui.run.i]),q=g.qs.find(q=>ui.run.picks[q.id]==null);if(q&&i<q.o.length)pick(q.id,i)}});
-addEventListener('hashchange',()=>{hush();if(mic.on)micStop();render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{if(TAB()!=='de-ets'&&ex){xpause();ex=null}hush();if(mic.on)micStop();render();scrollTo(0,0)});
 function boot(d){if(d?.ui){ui={...ui,...d.ui};for(const k of['sp','chat'])if(ui[k]){ui[k].busy=false;if(ui[k].phase==='speak'||ui[k].phase==='prep')ui[k].phase='idle';if(ui[k].cmp)ui[k].cmp=null;if(ui[k].turns?.at(-1)?.r==='u'||ui[k].turns?.at(-1)?.t==='…')ui[k].turns=ui[k].turns.slice(0,-1).filter((t,i,a)=>!(i===a.length-1&&t.r==='u'&&a.length>1))}}render()}
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify({ui})));
 render();
