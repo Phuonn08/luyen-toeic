@@ -122,7 +122,7 @@ nav a[aria-current]{background:var(--ink);color:var(--bg)}
 footer{font-size:14px;color:var(--mute);border-top:1.5px solid var(--line)}
 </style>
 <main id="view" hidden></main>
-<footer class="band"><p>Câu hỏi trong trang được soạn riêng để luyện tập, không phải đề của ETS. Phản hồi bài nói dựa trên chữ nhận ra từ giọng nói, nên không chấm được ngữ điệu và chỉ là ước lượng. TOEIC là nhãn hiệu của ETS; trang này không liên kết với ETS.</p></footer>
+<footer class="band"><p>Câu hỏi trong trang được soạn riêng để luyện tập, không phải đề của ETS. Phản hồi bài nói dựa trên chữ nhận ra từ giọng nói, nên không chấm được ngữ điệu và chỉ là ước lượng. Audio có sẵn được tạo bằng giọng tổng hợp Kokoro. TOEIC là nhãn hiệu của ETS; trang này không liên kết với ETS.</p></footer>
 
 <script>
 /* ===== NỘI DUNG ===== */
@@ -317,13 +317,32 @@ function streak(){let n=0,d=new Date();if(!st.days[day(d)])d.setDate(d.getDate()
 let tts=null,ttsT=0,speaking='',sayErr='';
 const hasBrowserVoice=()=>'speechSynthesis' in window;
 function paint(){document.querySelectorAll('[data-say]').forEach(b=>{const on=b.dataset.say===speaking;b.textContent=on?'Dừng':b.dataset.lb;b.setAttribute('aria-pressed',on)});const e=$('sayerr');if(e){e.textContent=sayErr;e.hidden=!sayErr}}
-function hush(){speaking='';ttsT++;try{tts?.stop()}catch{}if(hasBrowserVoice())speechSynthesis.cancel();paint()}
+function hush(){speaking='';ttsT++;player.pause();cut?.();cut=null;try{tts?.stop()}catch{}if(hasBrowserVoice())speechSynthesis.cancel();paint()}
+/* audio thu sẵn trong thư mục audio/, tên tệp là mã băm của "giọng|câu" */
+const REC=new Set('15789 sots9n 1egeds1 1ledaps 1ds671f hk1xu4 168yv9b s6g9l9 15l2aw4 1s6765o xw2n6p 1cxul4k 1e1vwmb jxp8v8 itxmid 1ev2bir pdk8j5 fgm5fn 1d0h757 1c1fu8q tg5dtm 14dlyvc 37g7ma 3wo04v 1l87wnk 1ct3m6y 17g68xn loe641 nk0ldv 7kyzan 6f5fhy 7coxp5 dfdkjj 1etauyh 1oe0ver hoezev 17scwyi 1r6rbpx 1j07tv0 lkhyty 8zyy1y mg9pi1 13akupf cud1g5 1ty7rpp rflfs1 1fw69s0 1r523fo tjspzq 1rb3wti m3z6x3 b7a5z6 58omy5 32jvuw 1bouyaq 1ymlgug 5q8hdj i6x8m b6he4q 4ykgqu 1taasi4 t8ip5e 18cf5ks 5mtrdt hp8aml 4yygmb 1wrru4d 5gl974 11eo7rz gwz6hf 155egpg 12d73gw mhfd01 hoctvb 14znrhb 1vagnzr 14wqw9f 6y74hl 7i0ew3 evd0di 14s6tu1 1djlkbs o0a7fa 13n88wo 1ekf9zf kj13kt 6sgbk1 1uhg7p7 1nbxi9p 1o83fof 1brqosx jw1u1v 1j7wbiu 4zrark 16946yg bau4r 1x4lcy6 15sm3po tc8si6 kbxy35 ybtnry 1fz0r1p tk8qs9 hidkkg hk4xn3 1ayium3 mtfi16 1n41i80 ojy2mh 1hzmyy9 qfj27b d7lhw3 2h0aem 4x0r8k 1p7vawg 13fqazv 4abdiz 1jttwi2 13iblv4 dco3wf 1qn22hn v1p81w oiqhnn ulst0z 1tdvcre 1kk1zoz 1ijxswt 17zqbbq 1w70vqh mb7ui2 bgkdf6 lwp1uc 1fbut1n 1kvf2d8 1fxr7v 1v3kk99 1524mzp zm04jd hxlihk ktewjg 5ky6rm 1w28get appsfs sd8vtx 1977ccq 1cio7d6 1ck954d yffw9m 12u19ov fdli3g 9btgvk asobqe hqdjlp 1gktax3 l57fbd 150zei8 1j2h78m 1p8gbky 1wzsnp6 1riwvw7 wtjlf8 arcj25 1kfeg4i 79oyv8 9hknzy zky4fo 7lc9c2 1acq8al 5sfr58 1ffoq6c o44o75 1r3acam k9r9s8 yk6r8c 12lmb4b 1mmc55n gs1jya 29dywa 1taqwv2 muc54l 1r8ue21 23zf80 z3kibx 8pe74l 6iz5py on6ja0 bu521k inb5ka 1ypuyge 1hz35z8 11stk81 3xezmc 9g8xny uoyvcp 1w2cfp6 14icqzq 1vkzyh1 1esl6m0 1ghkftp 1bo12nd 1k4d1nz 1ft3lvq 1jwym9w 1b8gydy nqrt82 1gxtfek 5i1x7u 17goy9 cgihz5 3bkthn 18xop2a 9zb5fo'.split(' '));
+const hash=t=>{let x=2166136261;for(const c of t){x^=c.codePointAt(0);x=Math.imul(x,16777619)}return(x>>>0).toString(36)};
+const recOf=l=>['c',l.v,'a','b'].map(v=>hash(v+'|'+l.text)).sort((x,y)=>(y===hash(l.v+'|'+l.text))-(x===hash(l.v+'|'+l.text))).find(h=>REC.has(h));
+const player=new Audio();player.preload='auto';player.preservesPitch=true;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let cut=null;
+const playUrl=u=>new Promise((res,rej)=>{cut=res;player.onended=res;player.onerror=()=>rej({code:'load'});player.src=u;player.playbackRate=player.defaultPlaybackRate=st.set.rate||1;player.play().catch(e=>{if(e?.name!=='AbortError')rej({code:e?.name})})});
+async function playRec(h){const u='audio/'+h+'.mp3';try{await playUrl(u)}catch(e){if(e.code==='NotAllowedError')throw e;
+  const r=await fetch(u);if(!r.ok)throw{code:'load'};const b=URL.createObjectURL(await r.blob());try{await playUrl(b)}finally{URL.revokeObjectURL(b)}}}
+/* câu chưa thu sẵn: chọn giọng tự nhiên nhất mà máy có, không đổi cao độ */
+const BADV=/albert|bad news|bahh|bells|boing|bubbles|cellos|fred|jester|junior|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|compact/i;
+const rankV=v=>(/natural|neural|premium/i.test(v.name)?8:0)+(/enhanced|siri/i.test(v.name)?6:0)+(/google/i.test(v.name)?4:0)+(/samantha|ava|allison|aria|jenny|guy/i.test(v.name)?2:0)+(/en[-_]US/i.test(v.lang)?1:0)-(BADV.test(v.name)?20:0);
+const isM=v=>/\b(guy|andrew|brian|christopher|eric|roger|steffan|david|mark|alex|tom|evan|nathan|daniel|male)\b/i.test(v.name)&&!/female/i.test(v.name);
 function viaBrowser(lines,my){return new Promise((res,rej)=>{if(!hasBrowserVoice())return rej({code:'none'});
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)),spk=[...new Set(lines.map(l=>l.v))];let left=lines.length;
-  for(const l of lines){const u=new SpeechSynthesisUtterance(l.text),i=spk.indexOf(l.v);u.lang='en-US';u.rate=st.set.rate||1;if(vs.length)u.voice=vs[i%vs.length];u.pitch=[1,1.25,.85,1.1][i%4];u.onend=()=>{if(--left<=0)res()};u.onerror=e=>my===ttsT?rej({code:e.error}):res();speechSynthesis.speak(u)}})}
-async function say(key,lines){if(speaking===key)return hush();if(mic.on)await micStop();hush();const my=++ttsT;speaking=key;sayErr='';paint();
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((x,y)=>rankV(y)-rankV(x));let left=lines.length;
+  for(const l of lines){const u=new SpeechSynthesisUtterance(l.text),v=l.v==='a'?vs.find(x=>isM(x)&&rankV(x)>=2)||vs[0]:vs.find(x=>!isM(x))||vs[0];u.lang='en-US';u.rate=(st.set.rate||1)*.95;if(v)u.voice=v;u.onend=()=>{if(--left<=0)res()};u.onerror=e=>my===ttsT?rej({code:e.error}):res();speechSynthesis.speak(u)}})}
+if(hasBrowserVoice())speechSynthesis.getVoices();
+async function live(lines,my){if(!tts)return viaBrowser(lines,my);
+  try{await tts.speak(lines.map(l=>({text:l.text,voice:VOICE[l.v]||'buttery',language:'en',rate:st.set.rate||1})))}catch(e){if(my!==ttsT||['viewer_stopped','stopped','cancelled','replaced'].includes(e?.code))return;await viaBrowser(lines,my)}}
+async function say(key,lines){if(speaking===key)return hush();const go=mic.on?micStop():null;hush();const my=++ttsT;speaking=key;sayErr='';paint();if(go)await go;
   lines=lines.filter(l=>l.text);
-  try{if(tts){try{await tts.speak(lines.map(l=>({text:l.text,voice:VOICE[l.v]||'buttery',language:'en',rate:st.set.rate||1})))}catch(e){if(my!==ttsT)return;if(['viewer_stopped','stopped','cancelled','replaced'].includes(e?.code)){}else await viaBrowser(lines,my)}}else await viaBrowser(lines,my)}
+  try{for(let i=0;i<lines.length&&my===ttsT;i++){const h=recOf(lines[i]);if(!h){await live(lines.slice(i),my);break}
+      try{await playRec(h)}catch{if(my===ttsT)await live(lines.slice(i),my);break}
+      if(i<lines.length-1&&my===ttsT)await wait(450)}}
   catch{if(my===ttsT)sayErr='Chưa phát được âm thanh ở đây. Bạn có thể mở lời thoại để đọc, hoặc mở trang bằng Chrome.'}
   if(my===ttsT){speaking='';paint()}}
 const sayB=(key,lb,cls='s')=>`<button class="b ${cls}" id="say-${esc(key)}" data-act="say" data-say="${esc(key)}" data-lb="${esc(lb)}">${speaking===key?'Dừng':esc(lb)}</button>`;
@@ -539,7 +558,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{const k=e.target.dataset.in;if(k==='find'){ui.find=e.target.value;$('v-l').innerHTML=wlist()}else if(k&&ui[k])ui[k].draft=e.target.value});
 document.addEventListener('change',e=>{const k=e.target.dataset.ch,v=e.target.value;if(!k)return;
   if(k==='gp'){gen.p=+v;gen.k=0;render()}else if(k==='gk')gen.k=+v;
-  else{if(k==='goal'&&v&&(v<10||v>990))return;st.set={...st.set,[k]:k==='rate'?+v:v,t:Date.now()};save()}});
+  else{if(k==='goal'&&v&&(v<10||v>990))return;st.set={...st.set,[k]:k==='rate'?+v:v,t:Date.now()};if(k==='rate')player.playbackRate=+v;save()}});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='v-add')return;const w=$('a-w').value.trim(),vi=$('a-v').value.trim();if(!w||!vi)return;
   if(wordsAll().some(x=>x.w.toLowerCase()===w.toLowerCase())){$('a-m').textContent='Từ này đã có trong danh sách.';return}
   st.words.push({id:'u'+Date.now(),w,vi,ex:$('a-e').value.trim(),pos:'',ipa:'',own:true,t:Date.now()});save();render();$('a-m').textContent=`Đã thêm “${w}”.`;$('a-w').focus()});
